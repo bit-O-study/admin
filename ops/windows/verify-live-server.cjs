@@ -23,6 +23,7 @@ const password = crypto.randomBytes(30).toString('base64url') + 'aA1!';
 const base = 'http://127.0.0.1:4101';
 let userId, authorized = false;
 async function main() {
+  await require('./diagnose-video-state.cjs').diagnoseVideoState();
   const anonymous = await fetch(base + '/api/admin/server', { redirect: 'manual', signal: AbortSignal.timeout(15000) });
   assert.ok([302, 303, 307, 308, 401, 403].includes(anonymous.status), 'Anonymous status must be protected');
   const created = await supabase('/auth/v1/admin/users', 'POST', { email, password, email_confirm: true, user_metadata: { display_name: 'Temporary server-control verification' } });
@@ -39,6 +40,8 @@ async function main() {
   const response = await fetch(base + '/api/admin/server', { headers: { Cookie: cookie }, redirect: 'manual', signal: AbortSignal.timeout(15000) });
   assert.equal(response.status, 200, 'Authenticated status request must succeed');
   const snapshot = await response.json();
+  console.log('LOCAL_VIDEO_API '+JSON.stringify({checkedAt:snapshot.checkedAt,relay:snapshot.relay,video:snapshot.videoProduction}));
+  await require('./diagnose-video-state.cjs').verifyPublicVideo(cookie);
   assert.ok(snapshot.memory.total > 0);
   const admin = snapshot.projects.find(project => project.name === 'admin');
   assert.equal(admin.sha, current.sha);
