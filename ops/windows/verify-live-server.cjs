@@ -23,7 +23,8 @@ const password = crypto.randomBytes(30).toString('base64url') + 'aA1!';
 const base = 'http://127.0.0.1:4101';
 let userId, authorized = false;
 async function main() {
-  await require('./diagnose-video-state.cjs').diagnoseVideoState();
+  try { await require('./diagnose-video-state.cjs').diagnoseVideoState(); }
+  catch (error) { console.log('VIDEO_STATE_CHAIN '+JSON.stringify({unavailable:true,code:error.code,message:error.message})); }
   const anonymous = await fetch(base + '/api/admin/server', { redirect: 'manual', signal: AbortSignal.timeout(15000) });
   assert.ok([302, 303, 307, 308, 401, 403].includes(anonymous.status), 'Anonymous status must be protected');
   const created = await supabase('/auth/v1/admin/users', 'POST', { email, password, email_confirm: true, user_metadata: { display_name: 'Temporary server-control verification' } });
