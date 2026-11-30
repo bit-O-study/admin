@@ -29,6 +29,25 @@ The agent reads the current server release and activation result separately from
 
 ## Exercise video production progress (2026-11-25)
 
+Waiting states are explicit: `waiting-integration` pauses new production for an
+exclusive import boundary; `waiting-assignment` waits for work owned by that lane.
+These and active production require a live positive PID and a heartbeat within
+120 seconds. A live process with stale/missing heartbeat is `heartbeat-stale`,
+not proof of progress. Relay staleness still suppresses current-state explanations.
+`waiting-retry` intentionally exits its process for a 30-minute cooldown; its
+validated deadline determines waiting versus `retry-overdue`, not PID liveness.
+Unknown statuses remain unknown and counts are unaffected by worker-state issues.
+
+For the exact current integration token only, a fresh importer with live parent
+and child PIDs displays `integrating`; a recorded startup failure, boundary loss,
+failed import, or nonzero exit displays `integration-blocked`. Other-token history
+and malformed optional files never imply current success. Import exit0 still
+requires independent verification and is displayed as waiting. Tokens, raw errors,
+logs and paths are not returned. Install the collector separately from the web UI:
+stage `video-progress.cjs` and `test-video-progress.cjs`, run `node --test
+test-video-progress.cjs`, compare the live collector hash, back it up, then restart
+only `BitO-Server-Control`. Do not restart video producers for this display change.
+
 The server process tab reads videoProduction from the existing authenticated status relay every five seconds. The agent reads the fixed worker queue and status paths under C:/Users/pc/agent-workspace. Overall progress is (baselineReviewed + registered-local entries) / totalExercises, not generated file count or deployment coverage. Missing/corrupt data is unavailable; a missing worker process is interrupted. No prompts, paths, logs or credentials are returned. The existing worker needs no dashboard-specific writes.
 
 Validation: 249 unit tests, five agent/progress regression tests, targeted ESLint and TypeScript passed. Edge desktop/mobile fixture verified 50.3% to 50.4% refresh, no overflow, existing controls and disconnected-state handling. Server readback confirmed 680/1351 (50.3%), 671 remaining and a running worker. Production application deployment verification follows the release workflow.
