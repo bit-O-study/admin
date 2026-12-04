@@ -23,7 +23,7 @@ export default function MetricChart({
   color: string;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+    <div className="admin-panel">
       <h2 className="mb-3 text-sm font-bold text-zinc-950 dark:text-zinc-100">
         {title}
       </h2>
@@ -34,10 +34,10 @@ export default function MetricChart({
       ) : (
         <ResponsiveContainer width="100%" height={220}>
           <LineChart data={data} margin={{ top: 5, right: 10, bottom: 5, left: -10 }}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
-            <XAxis dataKey="bucket" tick={{ fontSize: 11 }} />
-            <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-            <Tooltip />
+            <CartesianGrid strokeDasharray="3 5" stroke="var(--stroke)" vertical={false} />
+            <XAxis dataKey="bucket" tick={{ fontSize: 12, fill: "var(--secondary)" }} axisLine={false} tickLine={false} />
+            <YAxis allowDecimals={false} tick={{ fontSize: 12, fill: "var(--secondary)" }} axisLine={false} tickLine={false} />
+            <Tooltip contentStyle={{ background: "var(--surface)", borderColor: "var(--stroke)", borderRadius: 10, color: "var(--ink)" }} />
             <Line
               type="monotone"
               dataKey="value"

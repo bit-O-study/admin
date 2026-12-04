@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./admin-theme.css";
 
 /*
  * BOadmin 2.0 디자인 토큰 (2026-10-27).
@@ -24,17 +25,6 @@
   --color-zinc-900: #171717;
   --color-zinc-950: #0a0a0a;
 
-  --color-indigo-50: #ecf4ff;
-  --color-indigo-100: #d9e9ff;
-  --color-indigo-200: #b6d4ff;
-  --color-indigo-300: #85b8ff;
-  --color-indigo-400: #52a8ff;
-  --color-indigo-500: #1f86f5;
-  --color-indigo-600: #0068d6;
-  --color-indigo-700: #0055b0;
-  --color-indigo-800: #00448c;
-  --color-indigo-900: #00366e;
-  --color-indigo-950: #0f2540;
 
   --font-weight-black: 600;
   --font-weight-extrabold: 600;
@@ -52,8 +42,8 @@
   /* 휴대폰 안전 영역. 안드로이드 앱(WebView)은 앱이 이미 시스템 바만큼 비우므로 0 —
      둘 다 더하면 하단 탭이 두 배로 길어진다(메모 앱에서 겪은 문제). 판별은 layout.tsx. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  --admin-canvas: #fafafa;
-  --admin-surface: #ffffff;
+  --admin-canvas: var(--canvas);
+  --admin-surface: var(--surface);
   --admin-line: #ebebeb;
   --admin-muted: #6f6f6f;
 }
@@ -61,7 +51,7 @@
   --safe-bottom: 0px;
 }
 @media (prefers-color-scheme: dark) {
-  :root { --admin-canvas: #000000; --admin-surface: #0a0a0a; --admin-line: #262626; --admin-muted: #a1a1a1; }
+  :root { --admin-canvas: var(--canvas); --admin-surface: var(--surface); --admin-line: #262626; --admin-muted: #a1a1a1; }
 }
 
 html,

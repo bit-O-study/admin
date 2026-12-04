@@ -111,7 +111,7 @@ function StatCard({
   tone: string;
 }) {
   return (
-    <div className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm dark:border-zinc-700 dark:bg-zinc-900">
+    <div className="admin-panel">
       <p className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
         {label}
       </p>

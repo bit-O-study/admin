@@ -1,22 +1,13 @@
 import Link from "@/components/PendingLink";
-import { ArrowRight } from "lucide-react";
+import { AlertTriangle, CalendarDays, ChevronRight, Flag, MessageCircle, Sun, Timer } from "lucide-react";
 import type { ReactNode } from "react";
-
-import { cn } from "@/lib/utils";
-import { buttonClass } from "@/components/ui/kit";
 import { SERVICES, SERVICE_ORDER, type ServiceKey } from "@/features/admin/services";
 import type { ActionItems } from "@/features/admin/action-items";
+import { DailyTrend } from "./daily-trend";
 
-/**
- * 전체 서비스 › 개요 (2026-10-14 리뉴얼, 2026-10-27 BOadmin 2.0).
- * 순서: 서비스별 오늘 숫자 → 처리할 일 한 줄 → 활동 · 상태. 헬쑤 회원 그래프는 헬쑤 › 개요로 옮겼다.
- * 데이터만 받는다 — 활동·상태 카드는 각자 늦게 불러오도록 자리(slot)로 받는다.
- */
 export type ServiceKpi = {
-  /** 오늘 값. null = 연결 안 됨/못 불러옴. */
   today: number | null;
   yesterday?: number | null;
-  /** 최근 30일 값(오래된 → 최근). 없으면 추이 줄 생략. */
   spark?: number[];
   unit?: string;
   label: string;
@@ -25,127 +16,62 @@ export type ServiceKpi = {
   extra?: { label: string; value: string }[];
 };
 
-export function DashboardView({
-  actions,
-  kpis,
-  serviceCards,
-  activity,
-  status,
-}: {
+const SERVICE_DESCRIPTIONS: Record<ServiceKey, string> = {
+  health: "회원 · 요금제 · 코칭 · 고객센터",
+  memo: "사용자 · 메모 · 접속 통계",
+  iq: "응시 통계 · 문제 해설",
+  liquor: "상품 · 가격 · 방문 통계",
+};
+
+export function DashboardView({ actions, kpis, children, serviceCards, activity, status }: {
   actions: ActionItems;
   kpis: Record<ServiceKey, ServiceKpi>;
-  serviceCards?: Partial<Record<ServiceKey, ReactNode>>;
+  children?: ReactNode;
   activity?: ReactNode;
   status?: ReactNode;
+  serviceCards?: Partial<Record<ServiceKey, ReactNode>>;
 }) {
-  const today = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" }).format(new Date());
+  const now = new Date();
+  const today = new Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul", year: "numeric", month: "long", day: "numeric", weekday: "short" }).format(now);
+  const endDate = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
   const todo = [
-    { label: "미확인 문의", n: actions.supportUnread, href: "/admin/health/support" },
-    { label: "미처리 신고", n: actions.reportsOpen, href: "/admin/health/reports" },
-    { label: `앱 오류 ${actions.appErrorDays || 14}일`, n: actions.appErrors, href: "/admin/health/events" },
-    { label: "크론 실패·미실행", n: actions.cronIssues, href: "/admin/health/crons" },
+    { label: "미확인 문의", detail: "고객의 답변을 기다리고 있어요", n: actions.supportUnread, href: "/admin/health/support", icon: MessageCircle, tone: "bg-sky-50 text-sky-600 dark:bg-sky-950 dark:text-sky-300" },
+    { label: "미처리 신고", detail: "커뮤니티 내용을 확인해 주세요", n: actions.reportsOpen, href: "/admin/health/reports", icon: Flag, tone: "bg-red-50 text-red-500 dark:bg-red-950 dark:text-red-300" },
+    { label: "앱 오류", detail: `최근 ${actions.appErrorDays || 7}일 동안 수집된 오류`, n: actions.appErrors, href: "/admin/health/events", icon: AlertTriangle, tone: "bg-amber-50 text-amber-600 dark:bg-amber-950 dark:text-amber-300" },
+    { label: "크론 실패 · 미실행", detail: "예약 작업의 실행 상태를 확인하세요", n: actions.cronIssues, href: "/admin/health/crons", icon: Timer, tone: "bg-emerald-50 text-emerald-600 dark:bg-emerald-950 dark:text-emerald-300" },
   ];
-
-  return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 p-4 sm:p-6 lg:p-8">
-      <header className="flex flex-wrap items-end gap-3">
-        <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-[28px]">개요</h1>
-          <p className="mt-1 text-[13.5px] text-zinc-500">{today} · 오늘 0시부터</p>
-        </div>
-        {/* 895c3ea 바로가기(프로젝트 사이트·자료실)를 2.0 버튼 모양으로. */}
-        <div className="flex flex-wrap gap-2">
-          <Link href="/admin/projects" className={buttonClass("secondary", "sm")}>사이트 열기</Link>
-          <Link href="/admin/library" className={buttonClass("secondary", "sm")}>자료실 · 파일 검수</Link>
-        </div>
-      </header>
-
-      <section aria-label="오늘 접속" className="grid overflow-hidden rounded-lg border border-line bg-surface sm:grid-cols-2 lg:grid-cols-4">
-        {SERVICE_ORDER.map((key) => (
-          <div key={key} className="border-b border-line last:border-0 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:last:border-r-0">
-            {serviceCards?.[key] ?? <KpiCard service={key} kpi={kpis[key]} />}
-          </div>
-        ))}
-      </section>
-
-      <section aria-label="처리할 일" className="grid grid-cols-2 overflow-hidden rounded-lg border border-line bg-surface lg:grid-cols-4">
-        {todo.map((t, i) => (
-          <Link
-            key={t.href}
-            href={t.href}
-            className={cn("group flex items-center gap-2.5 px-4 py-3 hover:bg-zinc-50 dark:hover:bg-zinc-900", i % 2 === 0 && "border-r border-line", i < 2 && "border-b border-line lg:border-b-0", i === 1 && "lg:border-r")}
-          >
-            <span aria-hidden="true" className={cn("h-2 w-2 shrink-0 rounded-full", (t.n ?? 0) > 0 ? "bg-red-500" : "bg-zinc-300 dark:bg-zinc-700")} />
-            <span className="min-w-0 flex-1 truncate text-[13px] text-zinc-500">{t.label}</span>
-            <span className={cn("text-[15px] font-semibold tabular-nums", t.n === 0 && "text-zinc-400")}>{t.n === null ? "확인 불가" : t.n.toLocaleString("ko-KR")}</span>
-            <ArrowRight size={14} className="text-zinc-300 transition group-hover:text-zinc-500 dark:text-zinc-700" aria-hidden="true" />
-          </Link>
-        ))}
-      </section>
-
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
-        {activity}
-        {status}
-      </div>
-    </div>
-  );
-}
-
-/** 개요의 활동·상태 카드 틀. */
-export function OverviewCard({ title, href, linkLabel, children }: { title: string; href: string; linkLabel: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="min-w-0 overflow-hidden rounded-lg border border-line bg-surface">
-      <div className="flex items-center justify-between border-b border-line px-4 py-3">
-        <h2 className="text-[14px] font-semibold">{title}</h2>
-        <Link href={href} className="text-[12.5px] text-zinc-500 hover:text-zinc-950 dark:hover:text-zinc-50">{linkLabel} →</Link>
-      </div>
-      {children}
-    </section>
-  );
+  const pending = todo.reduce((sum, t) => sum + (t.n ?? 0), 0);
+  const unknown = todo.some(t => t.n === null);
+  return <div className="admin-dashboard">
+    <header className="admin-dashboard-heading"><div><p className="admin-eyebrow">YOUR WORKSPACE, AT A GLANCE</p><h1 className="admin-page-title">대시보드</h1><p className="admin-description">서비스의 오늘을 한눈에, 중요한 일에 더 가까이.</p></div><span className="admin-date"><CalendarDays size={16} aria-hidden="true" />{today}</span></header>
+    <section className="admin-welcome"><span className="admin-welcome-icon"><Sun size={23} aria-hidden="true" /></span><div><h2>좋은 하루예요, 관리자님.</h2><p>{unknown ? `확인된 처리 대기 항목은 ${pending.toLocaleString("ko-KR")}건이며, 일부 현황을 불러오지 못했어요.` : pending ? `확인이 필요한 일이 ${pending.toLocaleString("ko-KR")}건 있어요. 오늘의 운영 현황을 살펴보세요.` : "처리할 일을 모두 확인했어요. 오늘의 서비스 현황을 살펴보세요."}</p></div><a href="#admin-tasks">처리할 일 확인</a></section>
+    <section aria-labelledby="services-heading"><h2 id="services-heading" className="admin-section-heading">오늘의 서비스 <small>전체 4개 서비스</small></h2><div className="admin-kpi-grid">{SERVICE_ORDER.map(key => <div key={key}>{serviceCards?.[key] ?? <KpiCard service={key} kpi={kpis[key]} />}</div>)}</div></section>
+    <div className="admin-summary-grid"><DailyTrend values={kpis.health.spark} endDate={endDate} /><section id="admin-tasks" className="admin-panel scroll-mt-24"><div className="admin-panel-head"><h2>처리할 일 <span className="admin-count">{unknown ? `${pending}+` : pending}</span></h2></div>{todo.map(({ label, detail, n, href, icon: Icon, tone }) => <Link key={href} href={href} className="admin-todo"><span className={`admin-todo-icon ${tone}`}><Icon size={18} aria-hidden="true" /></span><span><b>{label}</b><small>{n === null ? "불러오지 못함" : detail}</small></span><strong>{n === null ? "—" : n.toLocaleString("ko-KR")}</strong><ChevronRight size={15} className="text-zinc-400" aria-hidden="true" /></Link>)}</section></div>
+    <section className="admin-panel admin-service-table"><h2>서비스 관리</h2><table><thead><tr><th>서비스</th><th className="admin-service-description">관리 항목</th><th>바로가기</th></tr></thead><tbody>{SERVICE_ORDER.map(key => <tr key={key}><td><div className="admin-service-name"><span className={`admin-service-symbol service-${key}`}>{SERVICES[key].short}</span><div><b>{SERVICES[key].label}</b><small>{kpis[key].label}</small></div></div></td><td className="admin-service-description">{SERVICE_DESCRIPTIONS[key]}</td><td><Link href={kpis[key].href} className="admin-manage-link">관리하기</Link></td></tr>)}</tbody></table></section>
+    {(activity || status) && <div className="admin-summary-grid">{activity}{status}</div>}
+    {children}
+  </div>;
 }
 
 export function KpiCard({ service, kpi }: { service: ServiceKey; kpi: ServiceKpi }) {
   const svc = SERVICES[service];
   const delta = kpi.today !== null && kpi.yesterday != null ? kpi.today - kpi.yesterday : null;
-  return (
-    <Link href={kpi.href} className="flex h-full flex-col gap-1.5 px-4 pt-4 pb-3 hover:bg-zinc-50 dark:hover:bg-zinc-900">
-      <span className="flex items-center gap-2 text-[12.5px] text-zinc-500">
-        <span aria-hidden="true" className={cn("h-2 w-2 rounded-full", svc.dot)} />
-        {svc.label} · {kpi.label}
-      </span>
-      <span className="flex items-baseline gap-1.5">
-        <span className="text-[28px] font-semibold tracking-tight tabular-nums">{kpi.today === null ? "—" : kpi.today.toLocaleString("ko-KR")}</span>
-        {kpi.today !== null && <span className="text-[13px] text-zinc-500">{kpi.unit ?? "명"}</span>}
-      </span>
-      <span className="flex min-h-5 flex-wrap items-center gap-x-2 text-[12px] text-zinc-500">
-        {delta !== null && (
-          <span className={cn("font-mono", delta > 0 ? "text-emerald-700 dark:text-emerald-400" : delta < 0 ? "text-red-600 dark:text-red-400" : "")}>
-            {delta > 0 ? "+" : delta < 0 ? "−" : "±"}{Math.abs(delta).toLocaleString("ko-KR")} 어제 대비
-          </span>
-        )}
-        {kpi.note && <span>{kpi.note}</span>}
-        {kpi.extra?.map((e) => (
-          <span key={e.label}>{e.label} <b className="font-medium text-zinc-700 dark:text-zinc-300">{e.value}</b></span>
-        ))}
-      </span>
-      {kpi.spark && kpi.spark.length > 1 ? <Spark values={kpi.spark} color={svc.stroke} /> : <div className="h-8" />}
-    </Link>
-  );
+  return <Link href={kpi.href} className="admin-kpi">
+    <div className="admin-kpi-heading"><span className={`admin-service-symbol service-${service}`}>{svc.short}</span>{svc.label}<small>{kpi.label}</small></div>
+    <div className="admin-kpi-value"><span>{kpi.today === null ? "—" : kpi.today.toLocaleString("ko-KR")}</span>{kpi.today !== null && <small>{kpi.unit ?? "명"}</small>}{delta !== null && <span className={`admin-kpi-delta ${delta < 0 ? "negative" : ""}`} title="어제 대비 인원 차이">{delta > 0 ? "+" : delta < 0 ? "−" : "±"}{Math.abs(delta).toLocaleString("ko-KR")}{kpi.unit ?? "명"}</span>}</div>
+    <div className="admin-kpi-note">{kpi.note ? <span>{kpi.note}</span> : delta !== null ? <span>어제 대비</span> : <span>{kpi.label}</span>}{kpi.extra?.map(e => <span key={e.label}>{e.label} <b>{e.value}</b></span>)}</div>
+    {kpi.spark && kpi.spark.length > 1 && <div className="admin-kpi-chart"><Spark values={kpi.spark} color={svc.stroke} /></div>}
+  </Link>;
 }
 
 function Spark({ values, color }: { values: number[]; color: string }) {
-  const w = 300;
-  const h = 32;
-  // 값이 작으면(최대 10 미만) 3일 평균으로 들쭉날쭉함을 줄인다(예전 규칙 유지).
-  const raw = Math.max(...values) < 10 ? values.map((_, i) => { const a = values.slice(Math.max(0, i - 2), i + 1); return a.reduce((s, v) => s + v, 0) / a.length; }) : values;
-  const max = Math.max(...raw, 1);
-  const min = Math.min(...raw, 0);
-  const pts = raw.map((v, i) => [(i * w) / (raw.length - 1), h - 3 - ((v - min) / (max - min || 1)) * (h - 8)]);
-  const d = pts.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
-  return (
-    <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="mt-1 block h-8 w-full" aria-hidden="true">
-      <path d={`${d}L${w},${h}L0,${h}Z`} fill={color} opacity={0.08} />
-      <path d={d} fill="none" stroke={color} strokeWidth={1.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
-    </svg>
-  );
+  const w = 300, h = 42;
+  const max = Math.max(...values, 1);
+  const points = values.map((v, i) => [i * w / (values.length - 1), h - 5 - v / max * (h - 12)]);
+  const line = points.map((p, i) => `${i ? "L" : "M"}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join("");
+  return <svg viewBox={`0 0 ${w} ${h}`} preserveAspectRatio="none" className="block h-10 w-full" aria-hidden="true"><path d={`${line}L${w},${h}L0,${h}Z`} fill={color} opacity={0.07} /><path d={line} fill="none" stroke={color} strokeWidth={1.8} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" /></svg>;
+}
+
+export function OverviewCard({ title, href, linkLabel, children }: { title: string; href: string; linkLabel: string; children: ReactNode }) {
+  return <section className="admin-panel overflow-hidden"><div className="admin-panel-head mb-4"><h2>{title}</h2><Link href={href} className="admin-manage-link">{linkLabel}</Link></div>{children}</section>;
 }
