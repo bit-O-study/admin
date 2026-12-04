@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 type ButtonSize = "sm" | "md";
 const BUTTON_VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-zinc-950 text-white hover:bg-zinc-800 dark:bg-zinc-50 dark:text-zinc-950 dark:hover:bg-zinc-200",
+  primary: "bg-indigo-700 text-white hover:bg-indigo-600 dark:bg-indigo-400 dark:text-zinc-950 dark:hover:bg-indigo-300",
   secondary: "border border-line bg-surface text-zinc-950 hover:bg-zinc-50 dark:text-zinc-50 dark:hover:bg-zinc-900",
   ghost: "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-950 dark:text-zinc-400 dark:hover:bg-zinc-900 dark:hover:text-zinc-50",
   danger: "bg-red-600 text-white hover:bg-red-700 dark:bg-red-500 dark:hover:bg-red-400",
@@ -45,7 +45,7 @@ export const fieldClass =
 
 /* ── 면 ───────────────────────────────────────────────── */
 export function Card({ className, children, padded = true }: { className?: string; children: ReactNode; padded?: boolean }) {
-  return <div className={cn("rounded-lg border border-line bg-surface", padded && "p-4 sm:p-5", className)}>{children}</div>;
+  return <div className={cn("admin-ui-card rounded-2xl border border-line bg-surface", padded && "p-4 sm:p-5", className)}>{children}</div>;
 }
 export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
   return (
@@ -59,7 +59,7 @@ export function CardTitle({ children, action }: { children: ReactNode; action?: 
 /* ── 페이지 제목 ─────────────────────────────────────── */
 export function PageHeader({ title, description, icon, actions }: { title: ReactNode; description?: ReactNode; icon?: ReactNode; actions?: ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end gap-3">
+    <header className="admin-ui-page-header mb-6 flex flex-wrap items-end gap-3">
       {icon}
       <div className="min-w-0 flex-1">
         <h1 className="text-2xl font-semibold tracking-tight text-zinc-950 sm:text-[28px] dark:text-zinc-50">{title}</h1>

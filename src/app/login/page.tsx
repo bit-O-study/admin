@@ -10,16 +10,17 @@ export default async function LoginPage({
   const { denied } = await searchParams;
 
   return (
-    <main className="flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm dark:border-zinc-800 dark:bg-zinc-900">
-        <div className="mb-6 text-center">
-          <h1 className="text-lg font-bold">BOadmin</h1>
-          <p className="mt-1 text-sm text-zinc-500">
-            헬쑤 · 메모 · 아이큐 · 양주 통합 관리 콘솔
-          </p>
-        </div>
+    <main className="admin-login">
+      <section className="admin-login-story" aria-label="Bit-O 통합 운영 콘솔">
+        <div className="admin-brand"><span className="admin-brand-mark">b°</span><span>bit-o<small>ADMIN WORKSPACE</small></span></div>
+        <div><h2>서비스의 오늘을 한눈에.<br />중요한 일에 더 가까이.</h2><p>헬쑤 · 메모 moa · 아이큐 · 위스키<br />네 가지 서비스를 하나의 워크스페이스에서 관리하세요.</p></div>
+        <footer>Bit-O · A little more connected.</footer>
+      </section>
+      <section className="admin-login-form"><div>
+        <header><div className="admin-eyebrow">WELCOME TO YOUR WORKSPACE</div><h1>다시 만나 반가워요.</h1><p>관리자 계정으로 로그인하고<br />오늘의 서비스 운영을 시작하세요.</p></header>
         <LoginForm denied={denied === "1"} />
-      </div>
+        <p className="admin-login-note">접근 권한이 부여된 관리자 계정으로 이용할 수 있습니다.</p>
+      </div></section>
     </main>
   );
 }
