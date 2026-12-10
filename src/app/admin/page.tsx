@@ -17,6 +17,9 @@ import { LEVEL_DOT, LEVEL_LABEL, LEVEL_PILL, summarize } from "@/features/admin/
 import { cn } from "@/lib/utils";
 import type { ServiceKey } from "@/features/admin/services";
 
+import { getLiquorVisitDays } from "@/features/liquor/visits";
+import { VisitChart } from "@/features/liquor/components/visit-chart";
+
 export const dynamic = "force-dynamic";
 
 /**
@@ -79,8 +82,14 @@ export default async function AdminDashboardPage() {
       serviceCards={{ memo: <Suspense fallback={<KpiCard service="memo" kpi={kpis.memo} />}><MemoCard /></Suspense> }}
       activity={<OverviewCard title="활동" href="/admin/activity" linkLabel="전체 보기"><Suspense fallback={<CardLoading />}><RecentActivity /></Suspense></OverviewCard>}
       status={<OverviewCard title="서비스 상태" href="/admin/status" linkLabel="상태 화면"><Suspense fallback={<CardLoading />}><StatusSummary /></Suspense></OverviewCard>}
-    />
+    >
+      {liquorOn && <Suspense fallback={<p role="status" className="p-4 text-sm text-zinc-500">위스키 방문 추이를 불러오는 중…</p>}><LiquorVisits /></Suspense>}
+    </DashboardView>
   );
+}
+
+async function LiquorVisits() {
+  return <VisitChart days={await getLiquorVisitDays()} />;
 }
 
 async function MemoCard() {
